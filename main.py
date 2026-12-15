@@ -18,16 +18,21 @@ async def start_webserver():
     port = int(os.getenv("PORT", 10000))
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    print(f"Health check sunucusu {port} portunda başladı")
+    print(f"Health check sunucusu {port} portunda başladı", flush=True)
 
 @bot.event
 async def on_ready():
-    print(f"Bot giriş yaptı: {bot.user}")
+    print(f"Bot giriş yaptı: {bot.user}", flush=True)
+    try:
+        from cogs.word_game import game
+        await asyncio.wait_for(game.load_from_discord(bot), timeout=30)
+    except Exception as e:
+        print(f"Skor verisi yüklenemedi, yerel dosya kullanılıyor: {e}", flush=True)
     try:
         synced = await bot.tree.sync()
-        print(f"{len(synced)} komut senkronize edildi")
+        print(f"{len(synced)} komut senkronize edildi", flush=True)
     except Exception as e:
-        print(f"Komut senkronizasyon hatası: {e}")
+        print(f"Komut senkronizasyon hatası: {e}", flush=True)
 
 async def setup_hook():
     await bot.load_extension("cogs.general")

@@ -14,7 +14,7 @@ class WordGame(commands.Cog):
     async def set_channel(self, interaction: discord.Interaction, kanal: discord.TextChannel):
         game.scores[str(interaction.guild_id)] = game.scores.get(str(interaction.guild_id), {})
         game.scores[str(interaction.guild_id)]["channel_id"] = kanal.id
-        game._save_scores()
+        await game.save_async(interaction.guild_id)
         embed = discord.Embed(
             title="Kanal Ayarlandı",
             description=f"Oyun kanalı {kanal.mention} olarak belirlendi.",
@@ -117,6 +117,7 @@ class WordGame(commands.Cog):
             await message.channel.send(f"{message.author.mention} ❌ **{error}**")
             return
 
+        await game.save_async(guild_id)
         await message.add_reaction("✅")
         if result == "ğ":
             next_msg = f"{message.author.mention} **{game.turkish_upper(word)}** ✅ (+{len(word)} puan)\n📌 Son harf ğ — bir sonraki kelime **G** veya **K** ile başlamalı!"
